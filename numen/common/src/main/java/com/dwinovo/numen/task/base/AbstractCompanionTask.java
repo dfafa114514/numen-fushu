@@ -9,6 +9,7 @@ import com.dwinovo.numen.task.move.MoveToCompanionTask;
 import com.dwinovo.numen.task.move.MoveToTaskRecord;
 import com.dwinovo.numen.pathing.api.Report;
 import com.dwinovo.numen.pathing.api.Snapshots;
+import com.dwinovo.numen.pathing.api.Travel;
 import com.dwinovo.numen.api.task.Preparation;
 import com.dwinovo.numen.api.task.Task;
 import com.dwinovo.numen.FailureType;
@@ -485,8 +486,14 @@ public abstract class AbstractCompanionTask<R extends TaskRecord<V>, V>
      * 走路的账(挖了什么、放了什么、问过主人什么)归这件活,回执末尾说一次。
      */
     protected final TaskResult walkTo(Arrival to) {
+        return walkTo(to, Travel.WALK);
+    }
+
+    /** 同上,走法由调用方定:创造模式下建造可以飞过去,不用搭方块爬高。 */
+    protected final TaskResult walkTo(Arrival to, Travel travel) {
         if (walker == null) {
-            walker = new MoveToCompanionTask(player, MoveToTaskRecord.errand(r, player.level().getGameTime(), to));
+            walker = new MoveToCompanionTask(player,
+                    MoveToTaskRecord.errand(r, player.level().getGameTime(), to, travel));
         }
         TaskResult done = runChild(walker);
         if (done != null) {

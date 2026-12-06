@@ -29,16 +29,21 @@ public final class MoveToTaskRecord extends TaskRecord<Walked> {
         this.sailing = true;
     }
 
-    private MoveToTaskRecord(TaskRecord<?> parent, long now, Arrival arrival) {
+    private MoveToTaskRecord(TaskRecord<?> parent, long now, Arrival arrival, Travel travel) {
         super(parent.getToolName(), parent.getToolCallId(), now + BUDGET_TICKS);
         this.arrival = arrival;
-        this.travel = Travel.WALK;
+        this.travel = travel;
         this.sailing = false;
     }
 
     /** {@code parent} 这件活够不着时替自己走过去的一趟:挂在它名下,只走路。 */
     public static MoveToTaskRecord errand(TaskRecord<?> parent, long now, Arrival arrival) {
-        return new MoveToTaskRecord(parent, now, arrival);
+        return new MoveToTaskRecord(parent, now, arrival, Travel.WALK);
+    }
+
+    /** 同上,走法由调用方定:创造模式下可以飞过去,不用搭方块爬高。 */
+    public static MoveToTaskRecord errand(TaskRecord<?> parent, long now, Arrival arrival, Travel travel) {
+        return new MoveToTaskRecord(parent, now, arrival, travel);
     }
 
     /**

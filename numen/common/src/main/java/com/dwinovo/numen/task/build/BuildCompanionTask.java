@@ -6,6 +6,7 @@ import com.dwinovo.numen.api.task.TaskResult;
 import com.dwinovo.numen.task.move.Arrival;
 import com.dwinovo.numen.FailureType;
 import com.dwinovo.numen.WorkProfile;
+import com.dwinovo.numen.pathing.api.Travel;
 import com.dwinovo.numen.nav.Feet;
 import com.dwinovo.numen.nav.Terrain;
 import com.dwinovo.numen.task.base.AbstractCompanionTask;
@@ -316,7 +317,8 @@ public final class BuildCompanionTask extends AbstractCompanionTask<BuildTaskRec
      * 走到够得着剩下的格的地方:走完了在新的地方开一遍;走不到(没路、被拒、超时)就带着那一趟的原因收场,放下的照实交代。
      */
     private TaskState tickWalk() {
-        TaskResult walked = walkTo(Arrival.place(walkingTo));
+        TaskResult walked = walkTo(Arrival.place(walkingTo),
+                WorkProfile.of(player).freeMaterials() ? Travel.FLY : Travel.WALK);
         if (walked == null) {
             return TaskState.RUNNING;
         }
