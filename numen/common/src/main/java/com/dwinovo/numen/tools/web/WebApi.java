@@ -31,7 +31,7 @@ public final class WebApi {
 
     private WebApi() {}
 
-    static void install(NumenApi numen) {
+    public static void install(NumenApi numen) {
         numen.api("web", "Searching the web: one query through the server's search engine (Bing by default, or a "
                 + "custom search API configured by the server owner).", WebApi.class);
     }
