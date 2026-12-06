@@ -90,3 +90,13 @@ jobs:
           name: test-report
           path: "**/build/reports/tests/test/"
           retention-days: 7
+
+      - name: Upload mod jars
+        uses: actions/upload-artifact@v7
+        with:
+          name: numen-jars
+          path: |
+            numen/fabric/build/libs/*.jar
+            numen/neoforge/build/libs/*.jar
+          if-no-files-found: error
+          retention-days: 14
