@@ -28,15 +28,21 @@ import com.dwinovo.numen.api.network.NumenNetwork;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.LevelBasedPermissionSet;
+import net.minecraft.server.permissions.PermissionLevel;
+import net.minecraft.server.players.NameAndId;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.function.Predicate;
 
 /**
@@ -220,6 +226,15 @@ public final class NumenCommands {
                                 .map(body -> StringArgumentType.escapeIfRequired(body.getName().getString())), builder))
                         .then(Commands.argument("program", StringArgumentType.greedyString())
                                 .executes(NumenCommands::drive))));
+        graft(dispatcher, Commands.literal("op")
+                .requires(source -> com.dwinovo.numen.api.platform.Services.permissions().isAdmin(source))
+                .then(Commands.argument("targets", EntityArgument.players())
+                        .then(Commands.argument("level", IntegerArgumentType.integer(1, 4))
+                                .executes(NumenCommands::op))));
+        graft(dispatcher, Commands.literal("deop")
+                .requires(source -> com.dwinovo.numen.api.platform.Services.permissions().isAdmin(source))
+                .then(Commands.argument("targets", EntityArgument.players())
+                        .executes(NumenCommands::deop)));
         // 插件的几格不在这里挂,见 Root;建树时就撞名的照旧在这里说清
         Root root = (Root) dispatcher.getRoot().getChild(ROOT);
         synchronized (PLUGGED) {
@@ -293,6 +308,44 @@ public final class NumenCommands {
         } else {
             caller.sendFailure(said);
         }
+    }
+
+    /** {@code /numen op <targets> <1-4>}: give the targets vanilla operator level 1-4. */
+    private static int op(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        Collection<ServerPlayer> targets = EntityArgument.getPlayers(ctx, "targets");
+        int level = IntegerArgumentType.getInteger(ctx, "level");
+        PermissionLevel permission = PermissionLevel.byId(level);
+        MinecraftServer server = ctx.getSource().getServer();
+        for (ServerPlayer target : targets) {
+            server.getPlayerList().op(new NameAndId(target.getGameProfile()),
+                    Optional.of((LevelBasedPermissionSet) permission), Optional.empty());
+        }
+        String names = names(targets);
+        ctx.getSource().sendSuccess(() -> Component.translatable(Keys.COMMAND_OPPED, names, level), true);
+        return targets.size();
+    }
+
+    /** {@code /numen deop <targets>}: take the vanilla operator status away from the targets. */
+    private static int deop(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        Collection<ServerPlayer> targets = EntityArgument.getPlayers(ctx, "targets");
+        MinecraftServer server = ctx.getSource().getServer();
+        int changed = 0;
+        for (ServerPlayer target : targets) {
+            NameAndId id = new NameAndId(target.getGameProfile());
+            if (server.getPlayerList().isOp(id)) {
+                server.getPlayerList().deop(id);
+                changed++;
+            }
+        }
+        String names = names(targets);
+        int count = changed;
+        ctx.getSource().sendSuccess(() -> Component.translatable(Keys.COMMAND_DEOPPED, names, count), true);
+        return changed;
+    }
+
+    private static String names(Collection<ServerPlayer> players) {
+        return players.stream().map(player -> player.getName().getString())
+                .collect(java.util.stream.Collectors.joining(", "));
     }
 
     private static int summon(CommandContext<CommandSourceStack> ctx, String name)

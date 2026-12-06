@@ -411,6 +411,8 @@ public final class ModLanguageData {
         public static final String COMMAND_NO_SUCH_COMPANION = "numen.command.no_such_companion";
         public static final String COMMAND_DISMISSED         = "numen.command.dismissed";
         public static final String COMMAND_DISMISSED_DUPLICATES = "numen.command.dismissed_duplicates";
+        public static final String COMMAND_OPPED             = "numen.command.opped";
+        public static final String COMMAND_DEOPPED           = "numen.command.deopped";
         public static final String COMMAND_YOURS_NOT_HERE    = "numen.command.yours_not_here";
         public static final String COMMAND_MODE              = "numen.command.mode";
         public static final String COMMAND_MODE_SET          = "numen.command.mode_set";
@@ -1130,6 +1132,8 @@ public final class ModLanguageData {
         adder.add(Keys.COMMAND_NO_SUCH_COMPANION, "No companion of yours named '%s'");
         adder.add(Keys.COMMAND_DISMISSED,         "Dismissed companion '%s' — gone for good");
         adder.add(Keys.COMMAND_DISMISSED_DUPLICATES, "Dismissed companion '%s' — gone for good (cleaned up %s duplicates)");
+        adder.add(Keys.COMMAND_OPPED,             "Gave operator level %2$s to %1$s");
+        adder.add(Keys.COMMAND_DEOPPED,           "Removed operator from %1$s (%2$s changed)");
         adder.add(Keys.COMMAND_YOURS_NOT_HERE,    "No companion of yours named '%s' is here");
         adder.add(Keys.COMMAND_MODE,              "%s: permission mode %s");
         adder.add(Keys.COMMAND_MODE_SET,          "%s: permission mode set to %s");
@@ -1900,6 +1904,8 @@ public final class ModLanguageData {
         adder.add(Keys.COMMAND_NO_SUCH_COMPANION, "你没有叫「%s」的同伴");
         adder.add(Keys.COMMAND_DISMISSED,         "遣散了同伴「%s」,她不会再回来");
         adder.add(Keys.COMMAND_DISMISSED_DUPLICATES, "遣散了同伴「%s」,她不会再回来(清掉了 %s 个重复的)");
+        adder.add(Keys.COMMAND_OPPED,             "已把 %1$s 设为 %2$s 级管理员");
+        adder.add(Keys.COMMAND_DEOPPED,           "已取消 %1$s 的管理员(%2$s 个有变化)");
         adder.add(Keys.COMMAND_YOURS_NOT_HERE,    "你叫「%s」的同伴不在这里");
         adder.add(Keys.COMMAND_MODE,              "%s:权限模式 %s");
         adder.add(Keys.COMMAND_MODE_SET,          "%s:权限模式已设为 %s");
