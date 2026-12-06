@@ -30,9 +30,9 @@ final class Schematics {
     private Schematics() {}
 
     /** 蓝图目录里的一个文件。 */
-    static List<LitematicaApi.SchematicFile> list() {
+    static List<SchematicApi.SchematicFile> list() {
         Path root = DataManager.getSchematicsBaseDirectory();
-        List<LitematicaApi.SchematicFile> out = new ArrayList<>();
+        List<SchematicApi.SchematicFile> out = new ArrayList<>();
         if (!Files.isDirectory(root)) {
             return out;
         }
@@ -53,7 +53,7 @@ final class Schematics {
         return out;
     }
 
-    private static LitematicaApi.SchematicFile describe(Path root, Path path, List<Path> loaded) {
+    private static SchematicApi.SchematicFile describe(Path root, Path path, List<Path> loaded) {
         String name = path.getFileName().toString();
         name = name.substring(0, name.length() - ".litematic".length());
         String file = root.relativize(path).toString().replace('\\', '/');
@@ -66,7 +66,7 @@ final class Schematics {
             bytes = 0;
             modified = 0;
         }
-        return new LitematicaApi.SchematicFile(name, file, bytes, modified,
+        return new SchematicApi.SchematicFile(name, file, bytes, modified,
                 loaded.contains(path.toAbsolutePath().normalize()));
     }
 
