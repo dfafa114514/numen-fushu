@@ -11,6 +11,7 @@ import com.dwinovo.numen.task.build.BuildCompanionTask;
 import com.dwinovo.numen.task.build.BuildOrder;
 import com.dwinovo.numen.task.build.BuildSurvey;
 import com.dwinovo.numen.task.build.BuildTaskRecord;
+import com.dwinovo.numen.task.build.PasteOps;
 import com.dwinovo.numen.api.entity.NumenPlayer;
 import com.dwinovo.numen.api.sdk.Doc;
 import com.dwinovo.numen.api.sdk.Job;
@@ -21,8 +22,12 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -52,6 +57,55 @@ public final class BuildOps {
     }
 
     /** 离要盖的样子还差什么:{@code numen.build.diff} 交回的值。 */
+    /**
+     * 创造模式的整片粘贴:把设计一口气写进世界,不走路、不逐格点。{@code overwrite} 时设计包围盒里没提到的格
+     * 也补成空气,于是原来的东西一起被清掉;否则只动设计点名的格。
+     */
+    public static PasteOps.Pasted paste(NumenPlayer her, Design design, boolean overwrite) {
+        if (!WorkProfile.of(her).freeMaterials()) {
+            throw new ApiError(ErrorKind.BAD_ARGUMENT, "numen.build.paste writes a whole design at once and only "
+                    + "works in creative mode; in survival use numen.build.place, which walks up to the cells and "
+                    + "places them one by one.", null);
+        }
+        List<BuildTaskRecord.Target> targets = plan(her, design);
+        if (overwrite) {
+            targets = fillEmpty(targets);
+        }
+        if (targets.size() > LuaCodecs.MAX_CELLS) {
+            throw new ApiError(ErrorKind.BAD_ARGUMENT, "This paste comes to " + targets.size() + " cells, over the "
+                    + LuaCodecs.MAX_CELLS + " one call takes; paste it as several pieces.", null);
+        }
+        return PasteOps.paste(her, targets);
+    }
+
+    /** 覆盖:设计包围盒里没被点名的格补成空气。 */
+    private static List<BuildTaskRecord.Target> fillEmpty(List<BuildTaskRecord.Target> targets) {
+        BlockPos min = targets.get(0).pos();
+        BlockPos max = min;
+        Map<Long, BuildTaskRecord.Target> named = new HashMap<>(targets.size() * 2);
+        for (BuildTaskRecord.Target target : targets) {
+            BlockPos pos = target.pos();
+            named.put(pos.asLong(), target);
+            min = new BlockPos(Math.min(min.getX(), pos.getX()), Math.min(min.getY(), pos.getY()),
+                    Math.min(min.getZ(), pos.getZ()));
+            max = new BlockPos(Math.max(max.getX(), pos.getX()), Math.max(max.getY(), pos.getY()),
+                    Math.max(max.getZ(), pos.getZ()));
+        }
+        long volume = (long) (max.getX() - min.getX() + 1) * (max.getY() - min.getY() + 1)
+                * (max.getZ() - min.getZ() + 1);
+        if (volume > LuaCodecs.MAX_CELLS) {
+            throw new ApiError(ErrorKind.BAD_ARGUMENT, "The box this design covers holds " + volume + " cells, over "
+                    + "the " + LuaCodecs.MAX_CELLS + " one call takes; paste it as several pieces.", null);
+        }
+        List<BuildTaskRecord.Target> out = new ArrayList<>((int) volume);
+        for (BlockPos pos : BlockPos.betweenClosed(min, max)) {
+            BuildTaskRecord.Target target = named.get(pos.asLong());
+            out.add(target != null ? target
+                    : new BuildTaskRecord.Target(Blocks.AIR.defaultBlockState(), Items.AIR, pos.immutable(), "air"));
+        }
+        return out;
+    }
+
     @Doc("What a spot still lacks to look like a design, seen from where you stand.")
     public record Diff(@Doc("Cells still to do.") int left,
                        @Doc("Within reach to place now.") int reach,

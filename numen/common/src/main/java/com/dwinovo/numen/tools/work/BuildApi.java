@@ -3,14 +3,18 @@ package com.dwinovo.numen.tools.work;
 import com.dwinovo.numen.api.NumenApi;
 import com.dwinovo.numen.build.Design;
 import com.dwinovo.numen.task.build.BuildCompanionTask;
+import com.dwinovo.numen.task.build.PasteOps;
 import com.dwinovo.numen.tools.BuildOps;
 import com.dwinovo.numen.api.sdk.Doc;
 import com.dwinovo.numen.api.sdk.Example;
 import com.dwinovo.numen.api.sdk.Fn;
 import com.dwinovo.numen.api.sdk.Job;
 import com.dwinovo.numen.api.sdk.Note;
+import com.dwinovo.numen.api.sdk.Omitted;
 import com.dwinovo.numen.api.sdk.SeeAlso;
 import com.dwinovo.numen.api.sdk.ServerCall;
+
+import java.util.Optional;
 
 /**
  * {@code numen.build}:把一处手够得着的格变成要盖的样子。要盖的样子({@link Design})是一串格(Cells,{@code numen.shape} 画的,或任何
@@ -25,7 +29,9 @@ public final class BuildApi {
         numen.codec(Design.class, Design.CODEC);
         numen.api("build", "Building: make the cells of Cells (numen.shape draws them) look like the design, "
                 + "walking up to the cells out of reach. numen.build.diff counts what is left and what it costs. "
-                + "numen.build.place goes through all of them once and reports what did not go in.", BuildApi.class);
+                + "numen.build.place goes through all of them once and reports what did not go in. "
+                + "numen.build.paste writes the whole design at once in creative mode, optionally replacing the "
+                + "whole box it covers.", BuildApi.class);
     }
 
     /** 要盖成的样子。 */
@@ -74,6 +80,28 @@ public final class BuildApi {
     @SeeAlso({"numen.build.diff", "numen.task.stop"})
     public static Job<BuildCompanionTask.Placed> place(ServerCall call, Place args) {
         return BuildOps.place(call, args.design());
+    }
+
+    /** 创造模式的整片粘贴。 */
+    public record Paste(@Doc("What it should look like: Cells (each a Block, the block for that cell written as "
+            + "/setblock takes it).") Design design,
+                        @Doc("Whether the whole box the design covers is replaced: cells the design leaves empty are "
+                                + "cleared too. false changes only the cells the design names.")
+                        @Omitted("false") Optional<Boolean> overwrite) {}
+
+    @Fn("Write a whole design into the world at once, in creative mode: no walking and no cell-by-cell clicking.")
+    @Example("numen.build.paste(litematica.placement.cells(64, 90), {overwrite = true})")
+    @Example("numen.build.paste({{name = \"stone\", pos = {x = 100, y = 64, z = -20}}})")
+    @Note("Creative only. Survival must use numen.build.place, which walks up to the cells and places them one by "
+            + "one; this call is refused there.")
+    @Note("With overwrite the whole box the design covers is replaced: cells the design leaves empty are cleared "
+            + "too. Without it only the cells the design names change, so what stood around them stays.")
+    @Note("Every cell still goes through the permission layer. Cells it asks about or refuses are left alone and "
+            + "counted in refused; nothing is asked in this call, so ask your owner first or use numen.build.place.")
+    @Note("It reports what it placed, what it cleared, what already matched and what was left alone.")
+    @SeeAlso({"numen.build.place", "numen.build.diff", "litematica.placement.cells"})
+    public static PasteOps.Pasted paste(ServerCall call, Paste args) {
+        return BuildOps.paste(call.her(), args.design(), args.overwrite().orElse(false));
     }
 
     @Fn("What a spot still lacks to look like a design, seen from where you stand: how many cells are within reach to "

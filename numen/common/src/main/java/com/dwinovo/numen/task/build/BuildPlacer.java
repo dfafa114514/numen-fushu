@@ -216,7 +216,7 @@ final class BuildPlacer {
      * <p>复核之前给方块一次"我被放下了"的回调({@code setPlacedBy}):命名牌、告示牌、部分方块实体靠它初始化,门/床/高草的回调写
      * 另一半(所以次半根本不进目标集)。回调拿到的是同一叠。
      */
-    private Placement setDirectly(BuildTaskRecord.Target target, int cost) {
+    Placement setDirectly(BuildTaskRecord.Target target, int cost) {
         BlockPos pos = target.pos();
         BlockState desired = target.desiredState();
         Optional<Stacks.Pick> pick = cost > 0 ? inv.pick(target.item()) : Optional.empty();
