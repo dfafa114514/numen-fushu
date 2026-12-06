@@ -314,11 +314,11 @@ public final class NumenCommands {
     private static int op(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         Collection<ServerPlayer> targets = EntityArgument.getPlayers(ctx, "targets");
         int level = IntegerArgumentType.getInteger(ctx, "level");
-        PermissionLevel permission = PermissionLevel.byId(level);
+        LevelBasedPermissionSet permission = LevelBasedPermissionSet.forLevel(PermissionLevel.byId(level));
         MinecraftServer server = ctx.getSource().getServer();
         for (ServerPlayer target : targets) {
             server.getPlayerList().op(new NameAndId(target.getGameProfile()),
-                    Optional.of((LevelBasedPermissionSet) permission), Optional.empty());
+                    Optional.of(permission), Optional.empty());
         }
         String names = names(targets);
         ctx.getSource().sendSuccess(() -> Component.translatable(Keys.COMMAND_OPPED, names, level), true);
