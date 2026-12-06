@@ -52,3 +52,22 @@ litematica.placement.preview({{name = "cobblestone", pos = {x = 100, y = 64, z =
 ```
 
 它只改主人的显示,世界不动。格子被存成蓝图目录下 `numen/<名字>.litematic`,主人之后能在 Litematica 里再加载它、改它、分享给别人。同名的再调一次,旧的投影被换掉,所以设计改了再调一次就是更新。名字同时是文件名,只能用字母、数字、空格和 `_ - . ( )`。空气格不显示。交回的是这份新投影,写法同 `list` 里的一项。
+
+## 蓝图目录与制作投影
+
+`litematica.schematic.list()` 列出主人蓝图目录(`schematics`)里的全部 `.litematic` 文件:名字、相对路径、字节数、修改时间、是不是已经作为投影加载着。看文件用这个,看已加载的投影用 `litematica.placement.list`。
+
+`litematica.schematic.save(min, max, name)` 把主人客户端世界里的一块区域存成新的投影文件 `<蓝图目录>/numen/<name>.litematic` 并加载出来;两个角可以任意顺序,空气不存。
+
+`litematica.schematic.merge(first, second, name, {offset = {...}})` 把两份已加载的投影融成一份新的:第二份盖在第一份上面,重叠的格以第二份为准,可以整体挪一个偏移。结果同样存成 `numen/<name>.litematic` 并加载。
+
+## 把投影粘贴到世界
+
+创造模式下整片粘贴不用一格一格放:
+
+``lua
+local cells = litematica.placement.cells(64, 90)
+numen.build.paste(cells, {overwrite = true})
+``
+
+`overwrite = true` 会把投影包围盒里设计没提到的格也清空;不给就只改设计点名的格。生存模式用 `numen.build.place`,它会走过去一格一格放。
