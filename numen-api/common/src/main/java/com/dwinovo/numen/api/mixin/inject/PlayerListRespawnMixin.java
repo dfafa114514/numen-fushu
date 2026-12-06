@@ -20,7 +20,7 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 @Mixin(net.minecraft.server.players.PlayerList.class)
 public abstract class PlayerListRespawnMixin {
 
-    @ModifyVariable(method = "respawn", at = @At("STORE"), ordinal = 1)
+    @ModifyVariable(method = "respawn", at = @At("STORE"), index = 6)
     private ServerPlayer numen$respawnedBody(ServerPlayer created, ServerPlayer died, boolean keepInventory,
                                              Entity.RemovalReason reason) {
         return died instanceof NumenPlayer
