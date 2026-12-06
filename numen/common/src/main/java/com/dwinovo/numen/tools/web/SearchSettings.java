@@ -1,10 +1,14 @@
 package com.dwinovo.numen.tools.web;
 
-import com.dwinovo.numen.api.home.Home;
-import com.dwinovo.numen.api.home.Homes;
-import com.dwinovo.numen.api.store.JsonDoc;
+import com.dwinovo.numen.api.NumenPaths;
+import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
+
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 /**
  * 联网搜索的服务器配置:{@code config/numen/server/search.json}。
@@ -24,14 +28,15 @@ public record SearchSettings(String engine, Custom custom) {
     public record Custom(Protocol protocol, String url, String apiKey, String model) {}
 
     static SearchSettings load() {
-        Home home = Homes.serverHome();
-        JsonDoc doc = new JsonDoc(home.file(FILE), JsonDoc.Format.of(1), home.io());
+        Path file = NumenPaths.config().resolve("server").resolve(FILE);
         try {
-            JsonObject root = doc.read().orElse(null);
-            if (root == null) {
-                doc.write(defaults());
+            if (!Files.exists(file)) {
+                Files.createDirectories(file.getParent());
+                Files.writeString(file, new GsonBuilder().setPrettyPrinting().create().toJson(defaults()),
+                        StandardCharsets.UTF_8);
                 return fallback();
             }
+            JsonObject root = JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8)).getAsJsonObject();
             String engine = string(root, "engine", "bing");
             JsonObject custom = root.get("custom") instanceof JsonObject object ? object : new JsonObject();
             String protocol = string(custom, "protocol", "openai");
@@ -40,7 +45,7 @@ public record SearchSettings(String engine, Custom custom) {
                     string(custom, "url", ""),
                     string(custom, "apiKey", ""),
                     string(custom, "model", "")));
-        } catch (RuntimeException unreadable) {
+        } catch (RuntimeException | java.io.IOException unreadable) {
             return fallback();
         }
     }
