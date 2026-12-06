@@ -188,6 +188,11 @@ final class Projections {
      * 一个投影里每个有方块的格:开着的子区域,不含空气与结构空位(Litematica 放置时同样跳过结构空位)。回调拿到的是世界坐标
      * (同一个可变对象,要留就拷贝)与放进世界时的方块状态。
      */
+    /** 一个投影里每一格的世界坐标与方块状态(拷成不变的 pos,回调可以留着)。 */
+    static void collect(SchematicPlacement placement, BiConsumer<BlockPos, BlockState> visitor) {
+        forEachCell(placement, (pos, state) -> visitor.accept(pos.immutable(), state));
+    }
+
     private static void forEachCell(SchematicPlacement placement, BiConsumer<BlockPos.MutableBlockPos, BlockState> visitor) {
         LitematicaSchematic schematic = placement.getSchematic();
         Rotation turned = placement.getRotation();
